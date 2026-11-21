@@ -1,43 +1,101 @@
 # Fullstack Management System
 
-A compact project/task management application with a REST API, SQLite persistence, and a responsive browser interface.
+A compact task and project management application built with a lightweight Node.js backend, a REST API, SQLite persistence and a browser-based interface.
 
-## Stack
-- Node.js 20+
-- Express 4
-- SQLite via better-sqlite3
-- Vanilla JavaScript, HTML and CSS
+The repository contains a runnable application intended for learning and portfolio demonstration. It is not presented as a production-ready multi-tenant SaaS.
+
+## Technology
+
+- **Runtime:** Node.js 20+
+- **Backend:** Express 4
+- **Database:** SQLite through `better-sqlite3`
+- **Frontend:** HTML, CSS and vanilla JavaScript
+- **Tests:** Node.js built-in test runner
+
+## Features
+
+- Create and manage tasks
+- List tasks and filter them by status
+- Update task information and workflow status
+- Persist application data in SQLite
+- Expose a small REST API
+- Run automated API tests
+
+## Project structure
+
+```text
+.
+├── src/
+│   ├── db.js
+│   └── server.js
+├── public/
+│   ├── app.js
+│   ├── index.html
+│   └── styles.css
+├── tests/
+│   └── api.test.js
+├── data/                 # created locally when the app runs
+├── .env.example
+└── package.json
+```
+
+## Requirements
+
+- Node.js 20 or newer
+- npm
 
 ## Run locally
+
 ```bash
+git clone https://github.com/0AKZ0/Fullstack-Management-System.git
+cd Fullstack-Management-System
 npm install
 cp .env.example .env
 npm run dev
 ```
-Open http://localhost:3000. The SQLite database is created automatically in `data/app.db`.
 
-## API
+Open the local address printed by the server (by default, `http://localhost:3000`).
+
+For a regular start:
+
+```bash
+npm start
+```
+
+## API overview
+
 | Method | Endpoint | Purpose |
-| --- | --- | --- |
-| GET | `/api/tasks` | List tasks (optional `?status=todo`) |
+|---|---|---|
+| GET | `/api/tasks` | List tasks; supports status filtering |
 | POST | `/api/tasks` | Create a task |
-| PATCH | `/api/tasks/:id` | Update title, description or status |
+| PATCH | `/api/tasks/:id` | Update task fields or status |
 | DELETE | `/api/tasks/:id` | Delete a task |
 | GET | `/api/health` | Health check |
 
-Example:
+Example task payload:
+
 ```json
-{ "title": "Prepare monthly report", "description": "Consolidate KPI data", "status": "todo" }
+{
+  "title": "Prepare monthly report",
+  "description": "Consolidate KPI data",
+  "status": "todo"
+}
 ```
 
-Allowed statuses: `todo`, `in_progress`, `done`.
+Supported statuses: `todo`, `in_progress` and `done`.
 
-## Quality
+## Tests
+
+Run the automated test suite with:
+
 ```bash
 npm test
 ```
 
-## Security notes
-The sample is intended for local development and portfolio demonstration. Before production use, add authentication, authorization, CSRF protection where applicable, rate limiting, structured logging, backups, and a deployment-specific secret manager. Do not expose the SQLite file or use this demo as a multi-user production system without those controls.
+## Security and production scope
 
-MIT License.
+This project is a demonstration application. Before exposing it to real users, add and verify appropriate authentication and authorization, request validation, rate limiting, secure deployment configuration, structured logging, database backups and operational monitoring. Do not expose the SQLite database file or commit real credentials.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
