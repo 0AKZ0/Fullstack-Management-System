@@ -1,48 +1,28 @@
 # Fullstack Management System
 
-A compact task and project management application built with a lightweight Node.js backend, a REST API, SQLite persistence and a browser-based interface.
+A lightweight task-management application with a REST API, SQLite persistence and a responsive browser interface. This repository demonstrates API design, input validation, persistence, automated testing and containerized deployment.
 
-The repository contains a runnable application intended for learning and portfolio demonstration. It is not presented as a production-ready multi-tenant SaaS.
+> **Project status:** portfolio/demo application. Authentication and multi-user authorization are not implemented yet; do not expose it to untrusted users as-is.
 
-## Technology
+## Stack
 
-- **Runtime:** Node.js 20+
-- **Backend:** Express 4
-- **Database:** SQLite through `better-sqlite3`
-- **Frontend:** HTML, CSS and vanilla JavaScript
-- **Tests:** Node.js built-in test runner
+- Node.js 20+
+- Express 4
+- SQLite with better-sqlite3
+- HTML, CSS and vanilla JavaScript
+- Node.js built-in test runner
+- Docker
 
 ## Features
 
-- Create and manage tasks
-- List tasks and filter them by status
-- Update task information and workflow status
-- Persist application data in SQLite
-- Expose a small REST API
-- Run automated API tests
-
-## Project structure
-
-```text
-.
-├── src/
-│   ├── db.js
-│   └── server.js
-├── public/
-│   ├── app.js
-│   ├── index.html
-│   └── styles.css
-├── tests/
-│   └── api.test.js
-├── data/                 # created locally when the app runs
-├── .env.example
-└── package.json
-```
-
-## Requirements
-
-- Node.js 20 or newer
-- npm
+- Create, update, list and delete tasks
+- Workflow states: `todo`, `in_progress`, `done`
+- Filter by status and search title/description
+- Paginated API responses with total counts
+- Request validation and consistent JSON errors
+- SQLite persistence with WAL mode
+- Health endpoint and graceful server shutdown
+- Automated API tests and CI workflow
 
 ## Run locally
 
@@ -54,25 +34,37 @@ cp .env.example .env
 npm run dev
 ```
 
-Open the local address printed by the server (by default, `http://localhost:3000`).
+Open http://localhost:3000. Use `npm start` for a normal start and `npm test` to run the test suite.
 
-For a regular start:
+## Environment
 
-```bash
-npm start
-```
-
-## API overview
-
-| Method | Endpoint | Purpose |
+| Variable | Default | Description |
 |---|---|---|
-| GET | `/api/tasks` | List tasks; supports status filtering |
-| POST | `/api/tasks` | Create a task |
-| PATCH | `/api/tasks/:id` | Update task fields or status |
-| DELETE | `/api/tasks/:id` | Delete a task |
-| GET | `/api/health` | Health check |
+| `PORT` | `3000` | HTTP server port |
+| `DATABASE_PATH` | `./data/app.db` | SQLite database file |
 
-Example task payload:
+## REST API
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/health` | Application/database health |
+| GET | `/api/tasks` | List, filter, search and paginate tasks |
+| POST | `/api/tasks` | Create a task |
+| PATCH | `/api/tasks/:id` | Update task fields |
+| DELETE | `/api/tasks/:id` | Delete a task |
+
+### List tasks
+
+`GET /api/tasks?page=1&limit=10&status=todo&q=report`
+
+- `page`: positive integer, defaults to 1
+- `limit`: 1–100, defaults to 10
+- `status`: optional workflow status
+- `q`: optional text search (up to 120 characters)
+
+The response contains `data` and a `pagination` object with `page`, `limit`, `total`, `totalPages`, `hasNextPage` and `hasPreviousPage`.
+
+### Create a task
 
 ```json
 {
@@ -82,20 +74,33 @@ Example task payload:
 }
 ```
 
-Supported statuses: `todo`, `in_progress` and `done`.
+Titles are required and limited to 120 characters. Descriptions are limited to 1,000 characters. Unknown fields and invalid statuses are rejected.
 
-## Tests
+## Docker
 
-Run the automated test suite with:
+Build and run the container:
 
 ```bash
-npm test
+docker build -t fullstack-management-system .
+docker run --rm -p 3000:3000 -v management-data:/app/data fullstack-management-system
 ```
 
-## Security and production scope
+The named volume keeps SQLite data outside the container lifecycle.
 
-This project is a demonstration application. Before exposing it to real users, add and verify appropriate authentication and authorization, request validation, rate limiting, secure deployment configuration, structured logging, database backups and operational monitoring. Do not expose the SQLite database file or commit real credentials.
+## Project structure
+
+```text
+src/       Express API and SQLite initialization
+public/    Browser interface
+tests/     API integration tests
+.github/   Continuous integration workflow
+Dockerfile Container image definition
+```
+
+## Security and next steps
+
+This is not a production-ready multi-user system. Before production use, implement authentication and per-user authorization, rate limiting, secure headers, deployment secrets, backups, structured observability and a reviewed migration strategy. Never commit credentials or expose the SQLite database file.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE).
