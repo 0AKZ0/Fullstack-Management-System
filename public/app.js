@@ -62,21 +62,36 @@ function render() {
 }
 
 async function loadTasks() {
-  try { tasks = await request("/api/tasks"); render(); }
-  catch (error) { feedback.textContent = error.message; list.innerHTML = '<div class="empty">Could not load tasks. Check the server.</div>'; }
+  try {
+    const result = await request("/api/tasks?page=1&limit=100");
+    tasks = result.data;
+    render();
+    feedback.textContent = "";
+  } catch (error) {
+    feedback.textContent = error.message;
+    list.replaceChildren();
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "Could not load tasks. Check the server.";
+    list.append(empty);
+  }
 }
 
 async function cycleStatus(task) {
   const order = ["todo", "in_progress", "done"];
   const status = order[(order.indexOf(task.status) + 1) % order.length];
-  try { await request(`/api/tasks/${task.id}`, { method: "PATCH", body: JSON.stringify({ status }) }); await loadTasks(); }
-  catch (error) { feedback.textContent = error.message; }
+  try {
+    await request(`/api/tasks/${task.id}`, { method: "PATCH", body: JSON.stringify({ status }) });
+    await loadTasks();
+  } catch (error) { feedback.textContent = error.message; }
 }
 
 async function deleteTask(id) {
   if (!window.confirm("Delete this task?")) return;
-  try { await request(`/api/tasks/${id}`, { method: "DELETE" }); await loadTasks(); }
-  catch (error) { feedback.textContent = error.message; }
+  try {
+    await request(`/api/tasks/${id}`, { method: "DELETE" });
+    await loadTasks();
+  } catch (error) { feedback.textContent = error.message; }
 }
 
 document.querySelector("#new-task").addEventListener("click", () => {
