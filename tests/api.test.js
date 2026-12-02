@@ -1,6 +1,7 @@
 import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { setTimeout as delay } from "node:timers/promises";
 import fs from "node:fs";
 
@@ -24,8 +25,12 @@ async function waitForServer() {
 }
 
 before(waitForServer);
-after(() => {
-  server.kill("SIGTERM");
+after(async () => {
+  if (server.exitCode === null && server.signalCode === null) {
+    const exited = once(server, "exit");
+    server.kill("SIGTERM");
+    await Promise.race([exited, delay(5000)]);
+  }
   for (const file of [dbPath, dbPath + "-shm", dbPath + "-wal"]) {
     try { fs.unlinkSync(file); } catch {}
   }
